@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Düdük sende</title>
+<meta name="claude:search" content="Tekerlekli sandalye basketbolu için Türkçe mini hakem oyunu. Altı maç pozisyonu üstten saha çizimiyle gösterilir, izleyici kararını verir ve IWBF kuralına dayalı açıklamayı görür. Kural testi, wheelchair basketball quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1a2b;--panel:#17263d;--line:#2d4363;--ink:#f1f5fb;--mute:#a9bbd4;--ball:#ff7a1a;--ok:#3fd0b5;--bad:#ff5a6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 40px}
+h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;margin:0;line-height:1.1}
+h1{font-size:52px;text-transform:uppercase}h1 span{color:var(--ball)}
+h2{font-size:28px;margin:14px 0}
+svg{width:100%;height:auto;background:var(--panel);border-radius:12px;display:block}
+.dots{display:flex;gap:6px;margin:16px 0}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.dots .y{background:var(--ok)}.dots .n{background:var(--bad)}.dots .c{outline:2px solid var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+button{font:600 17px Barlow,system-ui,sans-serif;color:var(--ink);background:none;border:2px solid var(--line);border-radius:8px;padding:12px 18px;cursor:pointer;flex:1 1 180px}
+button:hover:enabled{border-color:var(--ball)}button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+button:disabled{cursor:default}button.y{border-color:var(--ok);background:var(--ok);color:#0f1a2b}button.n{border-color:var(--bad)}
+#why{margin-top:14px;border-left:4px solid var(--ok);padding-left:12px}
+#next{margin-top:14px;background:var(--ball);border-color:var(--ball);color:#10161f;width:100%}
+small{display:block;color:var(--mute);margin-top:28px}a{color:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+<h1>Düdük <span>sende</span></h1>
+<p>Tekerlekli sandalye basketbolunda altı pozisyon. Hakem sensin, kararını ver.</p>
+<div class="dots" id="dots"></div>
+<svg id="pic" viewBox="0 0 400 220" role="img"></svg>
+<h2 id="q"></h2>
+<div class="opts" id="opts"></div>
+<div id="why" aria-live="polite" hidden></div>
+<button id="next" hidden></button>
+<small>Çizimler şematiktir. Kurallar: <a href="https://cdn.prod.website-files.com/66a7ad387e177bc7c659bb87/67950f4816ab0fb86f0ef12a_2024_OWBR-Ver2_def.pdf">IWBF Resmî Kuralları 2024, 2. sürüm</a> ve <a href="https://iwbf.org/rules-of-wheelchair-basketball/">IWBF hızlı kural rehberi</a>.</small>
+</main>
+<script>
+// Üstten görünüm: sandalye yukarı bakar
+const chair=(x,y,c='#ff7a1a')=>`<g transform="translate(${x} ${y})"><path d="M-30 -28L-22 -28L-28 34L-36 34ZM30 -28L22 -28L28 34L36 34Z" fill="#a9bbd4"/><rect x="-19" y="-14" width="38" height="36" rx="6" fill="none" stroke="#a9bbd4" stroke-width="3"/><circle cx="-12" cy="-38" r="6" fill="#f1f5fb"/><circle cx="12" cy="-38" r="6" fill="#f1f5fb"/><path d="M-19 -14L-12 -36M19 -14L12 -36" stroke="#a9bbd4" stroke-width="3"/><circle cy="4" r="13" fill="${c}"/></g>`;
+const ball=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#ff7a1a" stroke="#0f1a2b" stroke-width="2"/>`;
+const txt=(x,y,t)=>`<text x="${x}" y="${y}" fill="#3fd0b5" font-size="16" font-weight="700" text-anchor="middle" font-family="Barlow,sans-serif">${t}</text>`;
+const ln=d=>`<path d="${d}" fill="none" stroke="#f1f5fb" stroke-width="4"/>`;
+const Q=[
+{q:'Şutörün küçük ön tekerlekleri üç sayı çizgisinin içine taşıyor, iki büyük tekerleği dışarıda. Şut giriyor.',o:['2 sayı','3 sayı'],a:1,
+w:'3 sayı. Büyük tekerleklerin ikisi de üç sayı bölgesindeyse, küçük tekerlekler çizgiye basabilir ya da önüne geçebilir. (Madde 16.2.1)',
+s:ln('M20 104Q200 64 380 104')+chair(200,120)+ball(232,60)+txt(70,70,'pota tarafı')+txt(80,190,'3 sayı bölgesi')},
+{q:'Oyuncu top elindeyken tekerlekleri üç kez art arda itiyor.',o:['Devam','İhlal'],a:1,
+w:'İhlal (yürüme). Top tutulurken itiş sayısı 2\'yi geçemez. (Madde 25.1.1)',
+s:chair(200,120)+ball(226,104)+txt(70,70,'1. itiş')+txt(70,120,'2. itiş')+txt(70,170,'3. itiş')+ln('M330 170V60m-12 16l12 -16l12 16')},
+{q:'Oyuncu top sürmeyi bırakıp topu tutuyor, sonra yeniden sürmeye başlıyor.',o:['Devam','Çift dripling'],a:0,
+w:'Devam. Tekerlekli sandalye basketbolunda çift dripling ihlali yoktur.',
+s:chair(200,115)+ball(255,100)+ln('M255 115v30m-8 -10l8 10l8 -10')+txt(320,105,'sür')+txt(320,135,'tut')+txt(320,165,'yine sür')},
+{q:'Top elindeki oyuncunun küçük ön tekerleği yan çizginin dışındaki zemine değiyor. Büyük tekerlekler sahada.',o:['Devam','Top dışarıda'],a:1,
+w:'Dışarıda. Sandalyenin herhangi bir parçası sınır dışındaki zemine değerse oyuncu dışarıdadır. (Madde 23.1.1)',
+s:ln('M10 82H390')+chair(200,112)+ball(238,112)+txt(60,60,'saha dışı')+txt(60,110,'saha içi')},
+{q:'Ribaund için oyuncu kalçasını oturaktan kaldırıyor.',o:['Serbest','Teknik faul'],a:1,
+w:'Teknik faul. Oturaktan yükselmek haksız avantaj sayılır ve rakip 1 serbest atış kullanır. (Madde 36)',
+s:ln('M150 30H250')+ln('M188 34a12 12 0 0 0 24 0')+chair(200,140)+ball(200,70)+ln('M262 140V95m-10 14l10 -14l10 14')+txt(320,122,'yükseliyor')},
+{q:'Oyuncu, kimse temas etmeden sandalyesinden düşüyor.',o:['Faul yok','Düşen oyuncuya faul'],a:0,
+w:'Faul yok. Oyuncu faul olmadan da sandalyesinden düşebilir. Hakem yine de oyuncunun güvenliğini gözetmelidir. (Madde 3.1.11)',
+s:`<g transform="rotate(75 170 120)">${chair(170,120,'none')}</g>`+`<circle cx="285" cy="140" r="16" fill="#ff7a1a"/>`+txt(285,185,'oyuncu yerde')}
+];
+let S={i:0,ans:[]};
+const $=i=>document.getElementById(i);
+function render(){
+const {i,ans}=S,end=i>=Q.length,score=ans.filter((a,k)=>a===Q[k].a).length;
+$('dots').innerHTML=Q.map((q,k)=>`<i class="${k<ans.length?(ans[k]===q.a?'y':'n'):''} ${k===i?'c':''}"></i>`).join('');
+$('pic').style.display=end?'none':'';$('opts').innerHTML='';$('why').hidden=true;$('next').hidden=true;
+if(end){$('q').textContent=`${Q.length} pozisyonda ${score} doğru karar.`;$('next').hidden=false;$('next').textContent='Baştan oyna';return}
+const q=Q[i],a=ans[i];
+$('pic').innerHTML=q.s;$('pic').setAttribute('aria-label',q.q);$('q').textContent=q.q;
+q.o.forEach((t,k)=>{const b=document.createElement('button');b.textContent=t;
+if(a!==undefined){b.disabled=true;if(k===q.a){b.className='y';b.textContent='✓ '+t}else if(k===a){b.className='n';b.textContent='✗ '+t}}
+b.onclick=()=>{S.ans[i]=k;render()};$('opts').append(b)});
+if(a!==undefined){$('why').hidden=false;$('why').textContent=(a===q.a?'Doğru karar. ':'Yanlış karar. ')+q.w;$('next').hidden=false;$('next').textContent=i===Q.length-1?'Sonucu gör':'Sonraki pozisyon'}
+}
+$('next').onclick=()=>{S=S.i>=Q.length?{i:0,ans:[]}:{...S,i:S.i+1};render()};
+function start(d){S={...S,...d};render()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
